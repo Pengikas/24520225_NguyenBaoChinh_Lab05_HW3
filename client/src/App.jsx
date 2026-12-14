@@ -28,6 +28,7 @@ export default function App() {
 
   // Listen to Firebase v10+ authentication state changes
   useEffect(() => {
+    if (!auth) return undefined;
     const unsub = onAuthStateChanged(auth, (currentUser) => setUser(currentUser));
     return () => unsub();
   }, []);
@@ -39,10 +40,16 @@ export default function App() {
     fetch(`${API_BASE}/api/v2/rooms/${activeRoom}/messages`, {
       signal: controller.signal,
     })
-      .then((r) => r.json())
-      .then((data) => setMessages(data.messages || []))
+      .then((r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.json();
+      })
+      .then((data) => {
+        setMessages(data.messages || []);
+        setStatus('');
+      })
       .catch((err) => {
-        if (err.name !== 'AbortError') setStatus('Could not load room messages.');
+        if (err.name !== 'AbortError') setStatus('Could not load room messages (backend API offline).');
       });
     return () => controller.abort();
   }, [activeRoom]);
@@ -87,6 +94,24 @@ export default function App() {
       setStatus('');
     } catch {
       setStatus('Network error while sending message.');
+    }
+  };
+
+  const handleSignIn = async () => {
+    try {
+      setStatus('');
+      await signInWithGoogle();
+    } catch (err) {
+      setStatus(err?.message || 'Google Sign-In failed.');
+    }
+  };
+
+  const handleSignOut = async () => {
+    try {
+      await signOutUser();
+      setStatus('');
+    } catch (err) {
+      setStatus(err?.message || 'Sign out failed.');
     }
   };
 
@@ -154,11 +179,11 @@ export default function App() {
           </div>
 
           {user ? (
-            <button type="button" className="auth-btn" onClick={signOutUser}>
+            <button type="button" className="auth-btn" onClick={handleSignOut}>
               Sign Out ({user.displayName?.split(' ')[0]})
             </button>
           ) : (
-            <button type="button" className="auth-btn" onClick={signInWithGoogle}>
+            <button type="button" className="auth-btn" onClick={handleSignIn}>
               Sign In with Google
             </button>
           )}

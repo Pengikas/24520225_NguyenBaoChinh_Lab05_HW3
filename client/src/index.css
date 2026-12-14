@@ -78,6 +78,10 @@ button:focus-visible, input:focus-visible {
   color: #ffffff;
 }
 
+.room-btn[aria-current='page'] .room-subtitle {
+  color: #f8fafc;
+}
+
 .room-subtitle {
   display: block;
   font-size: 0.76rem;
@@ -172,6 +176,10 @@ button:focus-visible, input:focus-visible {
   color: #e2e8f0;
   margin-bottom: 0.2rem;
   font-weight: 600;
+}
+
+.bubble-own .bubble-meta {
+  color: #ffffff;
 }
 
 .composer {

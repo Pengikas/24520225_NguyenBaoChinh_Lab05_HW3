@@ -8,9 +8,26 @@ const firebaseConfig = {
   appId: import.meta.env.VITE_FIREBASE_APP_ID,
 };
 
-const app = initializeApp(firebaseConfig);
-export const auth = getAuth(app);
+export const isFirebaseConfigured = Boolean(
+  firebaseConfig.apiKey && firebaseConfig.projectId
+);
+
+let authInstance = null;
+if (isFirebaseConfigured) {
+  const app = initializeApp(firebaseConfig);
+  authInstance = getAuth(app);
+}
+
+export const auth = authInstance;
 const googleProvider = new GoogleAuthProvider();
 
-export const signInWithGoogle = () => signInWithPopup(auth, googleProvider);
-export const signOutUser = () => signOut(auth);
+export const signInWithGoogle = () => {
+  if (!auth) {
+    return Promise.reject(
+      new Error('Firebase Auth is not configured. Add VITE_FIREBASE_* keys in client/.env.')
+    );
+  }
+  return signInWithPopup(auth, googleProvider);
+};
+
+export const signOutUser = () => (auth ? signOut(auth) : Promise.resolve());
