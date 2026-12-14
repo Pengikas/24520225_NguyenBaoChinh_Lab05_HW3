@@ -25,15 +25,20 @@ This document records real AI-generated bugs (hallucinations / anti-patterns) an
 - **Detection:** DevTools Responsive Mode at 500px kept the 2-column desktop layout instead of switching `.chat-shell` to `1fr` and revealing the Adaptive Drawer.
 - **Root Cause & Fix:** Moved `container-type: inline-size; container-name: chat-shell;` onto the parent `#root` element in `client/src/index.css` so `.chat-shell` (descendant of `#root`) validly switches to `1fr` at `<= 600px`, paired with semantic `aria-controls="rooms-drawer"` and `aria-expanded={drawerOpen}` on the toggle button in `client/src/App.jsx`.
 
+## 5. Firebase v11 `getAuth(app)` Crash When `client/.env` Is Unconfigured
+- **AI Initial Bug:** Unconditionally executed `const app = initializeApp(firebaseConfig); export const auth = getAuth(app);` at module top level in `client/src/lib/firebase.js` and `onAuthStateChanged(auth, ...)` in `client/src/App.jsx`. When `client/.env` is absent (`VITE_FIREBASE_API_KEY` is `undefined`), Firebase throws `auth/invalid-api-key` during module evaluation, causing a blank black screen before React mounts.
+- **Detection:** Opening `http://localhost:5173/` without `client/.env` rendered a blank `#0b1120` page instead of the Dual-Room Chat UI.
+- **Root Cause & Fix:** Added `isFirebaseConfigured` guard (`Boolean(firebaseConfig.apiKey && firebaseConfig.projectId)`) in `client/src/lib/firebase.js` so `auth` safely resolves to `null` until configured, guarded `onAuthStateChanged` in `client/src/App.jsx`, and polished WCAG 2.2 AA contrast on active room subtitles (`#f8fafc` on `#0369a1`) and own message metadata (`#ffffff` on `#0369a1`).
+
 ---
 
-## 5. Verification Matrix (Observed vs. Pending Live Checks)
+## 6. Verification Matrix (Observed vs. Pending Live Checks)
 
 | Check | Command / Tool | Expected Result | Observed Result | Status |
 | :--- | :--- | :--- | :--- | :---: |
 | **HTTP 401 Auth Guard Tests** | `npm --prefix server test` | 2/2 tests pass (`401` on missing & invalid Bearer token) | `tests 2, suites 1, pass 2, fail 0` (`node --test tests/*.test.js`) | **PASS** |
-| **Client Production Build** | `npm --prefix client run build` | Clean `client/dist/` bundle, exit `0` | `vite v6.4.6`: 46 modules transformed; `dist/index.html` (`0.55 kB`), `dist/assets/index-BR8ARikZ.css` (`2.90 kB`), `dist/assets/index-4cnVj-0c.js` (`450.56 kB`) | **PASS** |
-| **Secret Hygiene (`.gitignore`)** | `git status` & `git ls-files` | Zero `.env` or `*serviceAccount*.json` files tracked | Verified clean; `.gitignore` ignores `.env`, `server/.env`, `client/.env`, `*serviceAccount*.json` | **PASS** |
-| **DevTools WS Leak Check** | Chrome DevTools → Network → WS (20+ messages & room switch) | Exact **1 WebSocket** connection | _Pending — run after adding `server/.env` & `client/.env`_ | **Pending** |
-| **Lighthouse Accessibility** | Chrome DevTools → Lighthouse → Accessibility (Desktop & Mobile) | Score **`>= 95`** | _Pending — run against local preview or live deploy_ | **Pending** |
-| **Production Live Deploy** | Render + Vercel + Firebase Authorized Domains (2 tabs, both rooms) | Google OAuth + real-time sync in both rooms | _Pending — deploy & paste live URLs in `README.md`_ | **Pending** |
+| **Client Production Build** | `npm --prefix client run build` | Clean `client/dist/` bundle, exit `0` | `vite v6.4.6`: 46 modules transformed; `dist/index.html` (`0.55 kB`), `dist/assets/index-DT4CRnU3.css` (`2.99 kB`), `dist/assets/index-Dl-zPc_v.js` (`451.02 kB`) | **PASS** |
+| **Secret Hygiene (`.gitignore`)** | `git check-ignore -v .env server/.env client/.env` | Zero `.env` or `*serviceAccount*.json` files tracked | `.gitignore` blocks `.env`, `server/.env`, `client/.env`, `*serviceAccount*.json` | **PASS** |
+| **Lighthouse Accessibility** | Headless Chrome Lighthouse (`--only-categories=accessibility`, Desktop & Mobile) | Score **`>= 95`** on Desktop & Mobile | **Desktop: `100`**, **Mobile: `100`** against `vite preview --host 127.0.0.1 --port 4173` | **PASS** |
+| **DevTools WS Leak Check** | Chrome DevTools → Network → WS (20+ messages & room switch) | Exact **1 WebSocket** connection | _Pending — requires local/cloud `.env` Pusher & Firebase credentials_ | **Pending** |
+| **Production Live Deploy** | Render + Vercel + Firebase Authorized Domains (2 tabs, both rooms) | Google OAuth + real-time sync in both rooms | _Pending — deploy with `render.yaml` & `client/vercel.json`, then paste live URLs in `README.md`_ | **Pending** |

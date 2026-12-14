@@ -47,6 +47,7 @@ Companion documents:
 ├── README.md                                 # Local quickstart, deployment guide & Slide 32 reference
 ├── TASK_DECOMPOSITION.md                     # Work breakdown structure across commits & Slide 32
 ├── project-rules.md                          # Engineering governance, security rules & verification gates
+├── render.yaml                               # Render Blueprint for Express 5 backend web service
 ├── server/
 │   ├── .env.example                          # Backend env template (PORT=4000, MONGODB_URI, CLIENT_ORIGIN, PUSHER_*, FIREBASE_*)
 │   ├── package.json                          # ESM manifest + scripts: start, dev, test
@@ -72,6 +73,7 @@ Companion documents:
     ├── index.html                            # Accessible HTML shell with meta description & page title
     ├── package.json                          # React 19, Vite 6, Firebase v11, pusher-js
     ├── package-lock.json                     # Locked frontend dependency tree
+    ├── vercel.json                           # Vercel SPA rewrite rules for Vite client
     ├── vite.config.js                        # Vite + @vitejs/plugin-react configuration
     └── src/
         ├── main.jsx                          # React 19 createRoot + StrictMode entrypoint
