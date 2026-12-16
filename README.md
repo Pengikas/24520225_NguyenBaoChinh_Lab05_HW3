@@ -1,7 +1,7 @@
 # Homework 3: Multi-Room Real-Time Chat & Production Deploy (UIT // S3T Lab 5)
 
-- **Live Frontend URL:** `<paste your deployed Vercel/Netlify URL here>`
-- **Live Backend URL:** `<paste your deployed Render/Railway URL here>`
+- **Live Frontend URL:** https://lab05-hw3-realtime-chat.vercel.app
+- **Live Backend URL:** https://hw3-multi-room-chat-api.onrender.com
 - **Code Contract Reference:** Part 2, Slide 32
 
 ## Key Architecture Highlights
